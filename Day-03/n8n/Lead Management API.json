@@ -1,0 +1,845 @@
+{
+  "name": "Lead Management API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "79d0ff47-481a-436b-81ff-6ee3ad4293a2",
+      "name": "Create Lead",
+      "webhookId": "6f9d317c-c409-49a9-b5db-1b969d45410e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const data = item.json.body || item.json;\n  const errors = [];\n\n  // 1. Normalize inputs\n  const name = String(data.name || '').trim();\n  const email = String(data.email || '').trim().toLowerCase();\n  const phone = String(data.phone || '').replace(/[^\\d+]/g, '');\n  const company = String(data.company || '').trim();\n  const interest = String(data.interest || '').trim();\n\n  // 2. Validate required fields & formats\n  if (!name || name.length < 2) {\n    errors.push('Invalid or missing name');\n  }\n\n  const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n  if (!emailRegex.test(email)) {\n    errors.push('Invalid email format');\n  }\n\n  // Checks for 10 to 15 digits (covers local and international formats)\n  const digitCount = phone.replace(/\\D/g, '').length;\n  if (digitCount < 10 || digitCount > 15) {\n    errors.push('Phone number must be between 10 and 15 digits');\n  }\n\n  if (!company) {\n    errors.push('Missing company');\n  }\n\n  if (!interest) {\n    errors.push('Missing interest');\n  }\n\n  results.push({\n    json: {\n      isValid: errors.length === 0,\n      errors,\n      lead: {\n        name,\n        email,\n        phone,\n        company,\n        interest\n      }\n    }\n  });\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "0f66d81f-e615-492f-ad47-c4809db84a23",
+      "name": "Validate Data"
+    },
+    {
+      "parameters": {
+        "path": "get-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        224
+      ],
+      "id": "b6d189ca-e89c-44a9-b547-1462f604d226",
+      "name": "Get All Leads",
+      "webhookId": "fe02a222-6f54-42be-b95e-ee18408832ac"
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "update-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        544
+      ],
+      "id": "c9e24f94-e9f4-423e-9edc-6983b02b18f0",
+      "name": "Update Lead",
+      "webhookId": "3e60fa3d-9daa-4346-aec9-668039cc1d11"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "delete-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        960
+      ],
+      "id": "3f223814-4e88-420a-ae40-1121ac8747f0",
+      "name": "Delete Lead",
+      "webhookId": "0f2700e4-cfa5-4fcd-9370-694eb1c553d0"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "95ec20ec-874d-40f3-bfd0-0dbcdf8efb32",
+              "leftValue": "={{ $json.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f0168d82-c27d-4574-bbd3-8854ba51df25",
+      "name": "Is valid?"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY",
+          "mode": "list",
+          "cachedResultName": "Lead Magnet API",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.lead.name }}",
+            "Email": "={{ $json.lead.email }}",
+            "Phone": "={{ $json.lead.phone }}",
+            "Company": "={{ $json.lead.company }}",
+            "Interest": "={{ $json.lead.interest }}",
+            "Created At": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "id": "767043a1-dee9-48cd-a425-0d0240a7c2a7",
+      "name": "Save Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zJKuViWs80DEZafk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Lead created successfully\",\n  \"data\": {\n    \"name\": \"{{ $json.Name }}\",\n    \"email\": \"{{ $json.Email }}\",\n    \"phone\": \"{{ $json.Phone }}\",\n    \"company\": \"{{ $json.Company }}\",\n    \"interested\": \"{{ $json.Interest }}\",\n    \"created_At\": \"{{ $json['Created At'] }}\"\n  }\n}\n",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "9b4c691e-9ee2-45cf-8498-f69ba3b1b981",
+      "name": "Respond Back"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY",
+          "mode": "list",
+          "cachedResultName": "Lead Magnet API",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        224
+      ],
+      "id": "4b983c53-b343-477b-9e95-c1142f069a6b",
+      "name": "Get Leads Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zJKuViWs80DEZafk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n{{ JSON.stringify({\n  success: true,\n  message: \"Leads retrieved successfully\",\n  total_leads: $input.all().length,\n  data: $input.all().map(item => ({\n    name: item.json.Name,\n    email: item.json.Email,\n    phone: item.json.Phone,\n    company: item.json.Company,\n    interested: item.json.Interest,\n    created_At: item.json[\"Created At\"]\n  }))\n}) }}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        224
+      ],
+      "id": "6ffd8b43-9cd5-4813-83b6-e0499bb94b34",
+      "name": "Respond Back1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY",
+          "mode": "list",
+          "cachedResultName": "Lead Magnet API",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        544
+      ],
+      "id": "762abd70-5371-4277-ad28-ba2d3dc2212f",
+      "name": "Get Leads Data1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zJKuViWs80DEZafk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d4eb53b4-62fb-4222-89ff-5f95111e1ef8",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "={{ $('Update Lead').item.json.body.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        544
+      ],
+      "id": "5c056a24-6c47-424e-98e0-9d4a8f08c546",
+      "name": "Is available?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": true,\n  \"message\": \"Lead updated successfully\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        448
+      ],
+      "id": "cf3387c8-d783-41fd-9c12-12a5d45efad3",
+      "name": "Respond Back2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY",
+          "mode": "list",
+          "cachedResultName": "Lead Magnet API",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Email",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        960
+      ],
+      "id": "c078b2ff-32c3-4242-8907-6518534f1383",
+      "name": "Get Leads Data2",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zJKuViWs80DEZafk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0b7964d0-67cd-4aea-8509-790d86647e18",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "={{ $('Delete Lead').item.json.body.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        960
+      ],
+      "id": "c509278e-58ee-45f3-aa4f-329a51cebf67",
+      "name": "Is available?1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"success\": true,\n  \"message\": \"Lead deleted successfully\",\n  \"deleted_lead\": {\n    \"email\": \"{{ $('Delete Lead').item.json.body.email }}\"\n  }\n}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        864
+      ],
+      "id": "0ad93981-6419-4031-8171-fdac16a9c865",
+      "name": "Respond Back3"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY",
+          "mode": "list",
+          "cachedResultName": "Lead Management API",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.Email }}",
+            "Name": "={{ $json.Name }}",
+            "Phone": "={{ $('Update Lead').item.json.body.phone }}",
+            "Company": "={{ $('Update Lead').item.json.body.company }}",
+            "Interest": "={{ $('Update Lead').item.json.body.interest }}",
+            "Created At": "={{ $json['Created At'] }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interest",
+              "displayName": "Interest",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        448
+      ],
+      "id": "f1cae1ba-1d93-468f-bbf8-778d52d1979d",
+      "name": "Update Lead Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zJKuViWs80DEZafk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY",
+          "mode": "list",
+          "cachedResultName": "Lead Magnet API",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1dKoa5YhUGB7FIKhu54SB-2amOhDAWU_Qtkd3K36K8JY/edit#gid=0"
+        },
+        "startIndex": "={{ $json.row_number }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        864
+      ],
+      "id": "16f959b0-2bb9-43fb-966d-80deb890dcad",
+      "name": "Delete Lead Data1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zJKuViWs80DEZafk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Lead not found. No matching email exists.\"\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        640
+      ],
+      "id": "7982a30d-3974-41f6-a9d5-5c394b030d0d",
+      "name": "Respond Back4"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"success\": false,\n  \"message\": \"Lead not found. No matching email exists.\"\n}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        1056
+      ],
+      "id": "77a74c25-d450-4be0-96b1-7ee1b8ec5f65",
+      "name": "Respond Back5"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Create Lead": {
+      "main": [
+        [
+          {
+            "node": "Validate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Data": {
+      "main": [
+        [
+          {
+            "node": "Is valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Leads": {
+      "main": [
+        [
+          {
+            "node": "Get Leads Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead": {
+      "main": [
+        [
+          {
+            "node": "Get Leads Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Lead": {
+      "main": [
+        [
+          {
+            "node": "Get Leads Data2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is valid?": {
+      "main": [
+        [
+          {
+            "node": "Save Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Data": {
+      "main": [
+        [
+          {
+            "node": "Respond Back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads Data": {
+      "main": [
+        [
+          {
+            "node": "Respond Back1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads Data1": {
+      "main": [
+        [
+          {
+            "node": "Is available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is available?": {
+      "main": [
+        [
+          {
+            "node": "Update Lead Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Back4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads Data2": {
+      "main": [
+        [
+          {
+            "node": "Is available?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is available?1": {
+      "main": [
+        [
+          {
+            "node": "Delete Lead Data1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Back5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Lead Data": {
+      "main": [
+        [
+          {
+            "node": "Respond Back2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Lead Data1": {
+      "main": [
+        [
+          {
+            "node": "Respond Back3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "73d382ea-5445-43e3-973a-ea19580ccd89",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae0e16a92a990a2378864e5744ea599a88bf02fe7dd71cc8c432c5b5a5abadf4"
+  },
+  "nodeGroups": [],
+  "id": "BIYCqUD604Tnfkbh",
+  "tags": []
+}
