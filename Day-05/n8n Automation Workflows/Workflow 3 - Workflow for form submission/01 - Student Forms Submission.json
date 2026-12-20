@@ -1,0 +1,122 @@
+{
+  "name": "Student Forms Submission",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1TREiZp8F8mbkDYGNqdzQXq62b-odY_OZTwPPubz1N1g",
+          "mode": "list",
+          "cachedResultName": "Student Form",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TREiZp8F8mbkDYGNqdzQXq62b-odY_OZTwPPubz1N1g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 597632609,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TREiZp8F8mbkDYGNqdzQXq62b-odY_OZTwPPubz1N1g/edit#gid=597632609"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f63061a5-317d-425e-ad25-e15a19a17e97",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "brxs4t7CbIE2lvhF",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "databasePage",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "0634f545-ca92-82b1-8bd3-07cf6e507ad7",
+          "mode": "list",
+          "cachedResultName": "Students",
+          "cachedResultUrl": "https://app.notion.com/p/43c4f545ca9280129899feb6f7e25ac6"
+        },
+        "title": "Student form",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Name|title",
+              "title": "={{ $json['What is your name?'] }}"
+            },
+            {
+              "key": "Email|email",
+              "emailValue": "={{ $json['What is your email?'] }}"
+            },
+            {
+              "key": "Course|rich_text",
+              "textContent": "={{ $json.Course }}"
+            },
+            {
+              "key": "Status|select",
+              "selectValue": "={{ $json.Status }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "797ada19-83df-42af-ab21-c88fc31e9b45",
+      "name": "Create a database page",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "99CZKqmJaU5MVmfy",
+          "name": "Notion account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a database page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "44edee2c-5384-4db2-9d57-411489eca025",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae0e16a92a990a2378864e5744ea599a88bf02fe7dd71cc8c432c5b5a5abadf4"
+  },
+  "nodeGroups": [],
+  "id": "V9XrcBfYDNITWskH",
+  "tags": []
+}
