@@ -1,0 +1,116 @@
+{
+  "name": "Task Creation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "event": "pagedUpdatedInDatabase",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "43b4f545-ca92-801e-b489-000b70c9c08c",
+          "mode": "list",
+          "cachedResultName": "Tasks",
+          "cachedResultUrl": "https://app.notion.com/p/43b4f545ca9280c5ac7adb86afcfa0bf"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "608435de-d825-4089-996b-8a7bd12dbd24",
+      "name": "Notion Trigger",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "99CZKqmJaU5MVmfy",
+          "name": "Notion account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "=New Task has been created in the notion:\nTask name: {{ $json['Task Name'] }}\nPriority: {{ $json.Priority }}\nDue Date: {{ $json['Due Date'].start }}\nAssignee: {{ $json.Assignee[0] }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "407bb938-a953-4f73-bb23-05c110b33fa0",
+      "name": "Send a message",
+      "webhookId": "6205b5fd-97b8-47d6-ab05-bb2b963a9d28",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "f83JHD8Nq18lDXsg",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Notion Trigger": [
+      {
+        "json": {
+          "id": "43c4f545-ca92-806e-b15d-d73e28dc92af",
+          "Priority": "High",
+          "Due Date": {
+            "start": "2026-12-21",
+            "end": null,
+            "time_zone": null
+          },
+          "Assignee": [
+            "daniaa.amjad@outlook.com"
+          ],
+          "Status": "Not started",
+          "Task Name": "Research AI Automation Market Trends"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Notion Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0b5341e6-6377-46e3-8668-3de773279ab4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae0e16a92a990a2378864e5744ea599a88bf02fe7dd71cc8c432c5b5a5abadf4"
+  },
+  "nodeGroups": [],
+  "id": "H2xr2EfJJXzObAAk",
+  "tags": []
+}

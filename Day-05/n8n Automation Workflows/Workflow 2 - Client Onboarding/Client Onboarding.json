@@ -1,0 +1,128 @@
+{
+  "name": "Client Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "oAuth2",
+        "event": "pagedUpdatedInDatabase",
+        "dataSourceId": {
+          "__rl": true,
+          "value": "fc74f545-ca92-833e-ae81-87d93eb4d339",
+          "mode": "list",
+          "cachedResultName": "Clients",
+          "cachedResultUrl": "https://app.notion.com/p/43c4f545ca9280ab94b1f5411501cc0f"
+        }
+      },
+      "type": "n8n-nodes-base.notionTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "81e4905c-9b00-4519-bd4a-d84b438a6fdf",
+      "name": "Notion Trigger",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "99CZKqmJaU5MVmfy",
+          "name": "Notion account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "New client channel has been created and check project details in the channel.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "daf80133-0969-4f04-9daa-3b615d3844cc",
+      "name": "Send a message",
+      "webhookId": "02cce9cb-158a-433a-9b11-3a3f636a498f",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "f83JHD8Nq18lDXsg",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "channel",
+        "channelId": "={{ $json.Name }}",
+        "channelVisibility": "private"
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7eb636e3-15c1-4cd4-8c4a-e694ca855238",
+      "name": "Create a channel",
+      "webhookId": "3531b1aa-4618-4814-ac2a-3ca9a99dabd2",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "f83JHD8Nq18lDXsg",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Notion Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a channel": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "675d6677-9844-4d79-ab61-b73f3f0e10a4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae0e16a92a990a2378864e5744ea599a88bf02fe7dd71cc8c432c5b5a5abadf4"
+  },
+  "nodeGroups": [],
+  "id": "3MDMsHESqLcNsAUD",
+  "tags": []
+}
