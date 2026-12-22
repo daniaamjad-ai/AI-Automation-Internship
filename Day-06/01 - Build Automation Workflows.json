@@ -1,0 +1,772 @@
+{
+  "name": "Build Automation Workflows",
+  "nodes": [
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0D07MTL1EC",
+          "mode": "list",
+          "cachedResultName": "leads"
+        },
+        "text": "=New Lead\nA new lead has been received!\n- Lead Name: {{ $json.fields['Lead Name'] }}\n- Contact: {{ $json.fields.Contact }}\n- Interested Services: {{ $json.fields['Interested Services'] }}\n- Source: LinkedIn\nPlease review and follow up with this lead.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8a620e09-5454-42e2-9f36-0a4edab5134b",
+      "name": "Send a message",
+      "webhookId": "fdb8b9d5-bbee-4bf9-aecd-53384e621c3a",
+      "credentials": {
+        "slackApi": {
+          "id": "q6TFwV06VqUV0lmL",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tbl4HKju4OLVVhwr6",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {
+          "fields": "Lead Name,Source,Contact,Interested Services,Created"
+        }
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "5baac34f-a8a5-4992-87df-144508da4109",
+      "name": "New Lead Created",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CU0SYTCJZ",
+          "mode": "list",
+          "cachedResultName": "client-updates"
+        },
+        "text": "=🎉 New Client Onboarded!  \nClient ID: {{ $json.fields['Client ID'] }}\nClient Name: {{ $json.fields.Name }} \nEmail: {{ $json.fields.Email }} \nCompany: {{ $json.fields.Company }}\nStatus: {{ $json.fields.Status }}\nPlease begin the onboarding process.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        208,
+        224
+      ],
+      "id": "df3bb1ad-b8ec-4d9f-a9e9-87729ee1111c",
+      "name": "Send a message1",
+      "webhookId": "fdb8b9d5-bbee-4bf9-aecd-53384e621c3a",
+      "credentials": {
+        "slackApi": {
+          "id": "q6TFwV06VqUV0lmL",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tbloIHLqigplDupmO",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {
+          "fields": "Client ID,Name,Company,Email,Status,Created"
+        }
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        224
+      ],
+      "id": "bcbf4f62-5386-459a-a472-485d68c973f4",
+      "name": "Client Onboarding",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tblm5ERbQRgQxAQkT",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {
+          "fields": "Project Name,Assigned To,Deadline,Status,Created"
+        }
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        448
+      ],
+      "id": "e45beb3e-be5e-41b6-9354-74c8261a8d12",
+      "name": "Project Status Changed",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "dataenthusiast.dania@gmail.com",
+        "subject": "Project Status",
+        "message": "=Hello,  \nYour project status has been updated. \n\nProject: {{ $json.fields['Project Name'] }} \nNew Status: {{ $json.fields.Status }} \nDeadline:  {{ $json.fields.Deadline }} \nPlease review the latest project progress.  \n\nRegards, \nAI Agency Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        416
+      ],
+      "id": "435d9e84-6d49-4e08-9e98-d1ee29348779",
+      "name": "Send a message2",
+      "webhookId": "459a3c3b-91b1-49fe-88e8-8ba3b66d3456",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vMprUjFLbn5hOV5h",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d65c34f9-e0f7-4ea7-92f0-4ac611b5abe7",
+              "leftValue": "={{ $json.fields.Status }}",
+              "rightValue": "Todo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7318e364-4e91-4865-b678-3688cde28fbf",
+              "leftValue": "={{ $json.fields.Status }}",
+              "rightValue": "In progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "0b05df0b-0f7c-4a07-94c8-7753eaa6b5c1",
+              "leftValue": "={{ $json.fields.Status }}",
+              "rightValue": "Done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        448
+      ],
+      "id": "6e4fe42c-49db-40bd-97f6-e381b67baa09",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tbl21fIzyo1A7qPTM",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {
+          "fields": "Agent Name,Type,Last Updated,Deployment Status,Created"
+        }
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        672
+      ],
+      "id": "feec9925-b0f5-4719-8b2d-d1614fe1beb0",
+      "name": "AI Agents Status",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bcb4d541-c7a0-4f38-aecb-2aee6d0eecc6",
+              "leftValue": "={{ $json.fields['Deployment Status'] }}",
+              "rightValue": "Inactive",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "b4016c34-b08e-4bdf-90ca-1fb479015a16",
+              "leftValue": "={{ $json.fields['Deployment Status'] }}",
+              "rightValue": "Error",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "3abcf8dd-df38-48a9-88c2-ae4ae17c05d2",
+              "leftValue": "={{ $json.fields['Deployment Status'] }}",
+              "rightValue": "Maintenance",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        672
+      ],
+      "id": "8075afb5-ce59-4a3b-a458-68e7f8eb8059",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0CUN9KFXM3",
+          "mode": "list",
+          "cachedResultName": "ai-agent-status"
+        },
+        "text": "=🚨 AI AGENT ALERT  \nAgent:  {{ $json.fields['Agent Name'] }}\nStatus: {{ $json.fields['Deployment Status'] }}  \nOperations team, please investigate.",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        432,
+        672
+      ],
+      "id": "de9ebd76-b70e-40b4-881c-02caeb5a099d",
+      "name": "Send a message3",
+      "webhookId": "121840ee-83e6-4259-a8f9-2514e1f3fbbd",
+      "credentials": {
+        "slackApi": {
+          "id": "q6TFwV06VqUV0lmL",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d969060-3030-4335-a70b-0c9c87743572",
+              "leftValue": "={{ $json.fields['Task Status'][0] }}",
+              "rightValue": "Completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        896
+      ],
+      "id": "72e2074e-2ddb-43cf-8ea5-5d24a9243fda",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "list",
+          "cachedResultName": "MATalogics AI Operations Base",
+          "cachedResultUrl": "https://airtable.com/app4SpepOJBhRmlil"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbla2dVmZRvLiKbQs",
+          "mode": "list",
+          "cachedResultName": "Interns",
+          "cachedResultUrl": "https://airtable.com/app4SpepOJBhRmlil/tbla2dVmZRvLiKbQs"
+        },
+        "filterByFormula": "=",
+        "options": {},
+        "sort": {
+          "property": []
+        }
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        896
+      ],
+      "id": "083cfa74-830a-4a82-abd7-537d7661164d",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d18d2a5-2b95-4e15-a799-f362bdb78c7b",
+              "name": "New Performance Score",
+              "value": "={{ Number($json.fields['Performance Score'] || 0) + 10 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        896
+      ],
+      "id": "a5571509-bc6a-4400-88c1-7047db21b610",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "list",
+          "cachedResultName": "MATalogics AI Operations Base",
+          "cachedResultUrl": "https://airtable.com/app4SpepOJBhRmlil"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbla2dVmZRvLiKbQs",
+          "mode": "list",
+          "cachedResultName": "Interns",
+          "cachedResultUrl": "https://airtable.com/app4SpepOJBhRmlil/tbla2dVmZRvLiKbQs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Intern Name": "={{ $json.fields['Intern Name'] }}",
+            "Performance Score": "={{ $json['New Performance Score'] }}"
+          },
+          "matchingColumns": [
+            "Intern Name"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Intern Name",
+              "displayName": "Intern Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Department",
+              "displayName": "Department",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Task Count",
+              "displayName": "Task Count",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Performance Score",
+              "displayName": "Performance Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Task Status",
+              "displayName": "Task Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "options": [
+                {
+                  "name": "In Progress",
+                  "value": "In Progress"
+                },
+                {
+                  "name": "Completed",
+                  "value": "Completed"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created",
+              "displayName": "Created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        896
+      ],
+      "id": "5efc5153-e206-406a-9e79-323c48540a71",
+      "name": "Update record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "app4SpepOJBhRmlil",
+          "mode": "id"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "tbla2dVmZRvLiKbQs",
+          "mode": "id"
+        },
+        "triggerField": "Created",
+        "additionalFields": {
+          "fields": "Intern Name,Department,Task Count,Performance Score,Task Status,Created"
+        }
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        896
+      ],
+      "id": "9587ea49-539b-421b-8915-77be2a98f144",
+      "name": "Internship Status",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "New Lead Created": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Client Onboarding": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Status Changed": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agents Status": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internship Status": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f0154b3a-c5e8-46e0-a699-b9846166fab1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae0e16a92a990a2378864e5744ea599a88bf02fe7dd71cc8c432c5b5a5abadf4"
+  },
+  "nodeGroups": [],
+  "id": "iXG7DG2sgsHEmMnA",
+  "tags": []
+}
