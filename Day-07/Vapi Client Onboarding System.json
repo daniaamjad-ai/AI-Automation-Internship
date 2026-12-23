@@ -1,0 +1,202 @@
+{
+  "name": "Vapi Client Onboarding System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vapi-request",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a997904-1239-4f38-9e1c-e7df67f4f593",
+      "name": "Webhook",
+      "webhookId": "2f1a71a6-bdb3-47dd-b5d1-7832a1e4b8c2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "826fcf1a-3a7a-4831-9c89-0c6af1029b83",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a4d4278c-ac91-413f-8b8e-fa025c38a9e3",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "pageId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        800,
+        0
+      ],
+      "id": "a2158f95-280c-490a-956d-8ca143a23478",
+      "name": "Create a page",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "99CZKqmJaU5MVmfy",
+          "name": "Notion account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "3a1102a8-5276-499a-b8ba-14219e8e716b",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "0SIvYgpQUeD3U5Tp",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "bb0000e9-3add-4214-bb1c-0deb351ae345",
+      "name": "Send a message",
+      "webhookId": "6110d10b-fe1a-4169-ab5c-fc0775663208",
+      "credentials": {
+        "slackApi": {
+          "id": "q6TFwV06VqUV0lmL",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a page": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a record": {
+      "main": [
+        [
+          {
+            "node": "Create a page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6d419f8c-b37d-4960-9018-3747c132b166",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae0e16a92a990a2378864e5744ea599a88bf02fe7dd71cc8c432c5b5a5abadf4"
+  },
+  "nodeGroups": [],
+  "id": "pZzEkkKdTkPXtUNJ",
+  "tags": []
+}
